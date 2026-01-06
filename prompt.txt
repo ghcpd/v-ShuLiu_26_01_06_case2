@@ -1,0 +1,18 @@
+Prompt
+You are reviewing an existing backend Task Management API codebase (Python + FastAPI) as a project maintainer who wants to make the repository more welcoming to contributors.
+
+Please review the codebase and identify improvement opportunities that should be labeled as either Good First Issue or Help Wanted.
+
+Title
+Backend Task Management API – Good First Issue & Help Wanted Identification
+
+Description
+This task evaluates the model’s ability to correctly distinguish and classify contributor-facing tasks in a backend codebase into:
+
+Good First Issue:
+Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context (e.g., simple endpoint adjustments, validation tweaks, minor refactors, or documentation updates).
+
+Help Wanted:
+Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help, even if the task requires more architectural context, API design understanding, or coordination across modules.
+
+The model should demonstrate maintainer-level judgment by selecting tasks with appropriate scope, risk, and clarity for this Python/FastAPI backend, and by avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
