@@ -1,0 +1,200 @@
+User: Prompt
+You are reviewing an existing backend Task Management API codebase (Python + FastAPI) as a project maintainer who wants to make the repository more welcoming to contributors.
+
+Please review the codebase and identify improvement opportunities that should be labeled as either Good First Issue or Help Wanted.
+
+Title
+Backend Task Management API – Good First Issue & Help Wanted Identification
+
+Description
+This task evaluates the model’s ability to correctly distinguish and classify contributor-facing tasks in a backend codebase into:
+
+Good First Issue:
+Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context (e.g., simple endpoint adjustments, validation tweaks, minor refactors, or documentation updates).
+
+Help Wanted:
+Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help, even if the task requires more architectural context, API design understanding, or coordination across modules.
+
+The model should demonstrate maintainer-level judgment by selecting tasks with appropriate scope, risk, and clarity for this Python/FastAPI backend, and by avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
+
+
+GitHub Copilot: Proceeding to scan the repository for TODOs, obvious weaknesses, and patterns that could produce good first issues or help-wanted tasks.
+
+Searched for regex `TODO|FIXME|HACK|pass|raise NotImplementedError|# TODO|@app\.|"TODO"`, 1 result
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/schemas.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/routes/tasks.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/routes/stats.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/app/routes/export.py)
+
+Perfect! I found several spots that could use contributor work (bugs, docs, tests, and larger enhancements). My next step is to list candidate issues labeled as **Good First Issue** or **Help Wanted**, each with a short description and starter steps.## Summary ✅
+Below are suggested contributor-facing issues for this FastAPI Task Management backend, each labeled **Good First Issue** (small, well-scoped, low-risk) or **Help Wanted** (moderate complexity / cross-cutting). For each item I include a short rationale and starter steps to help contributors open a focused PR.
+
+---
+
+## Good First Issues 🟢
+
+1) **Fix import-created_at bug (data type)**
+- Label: **Good First Issue**
+- Why: `POST /export/import` sets `created_at` to `date.toordinal()` (an int) or `None`. The in-memory store doesn't normalize on add, so later code (e.g., CSV export calls `.isoformat()`) can raise exceptions.
+- Starter steps:
+  - Update export.py so imported tasks get a proper `created_at: datetime` (e.g., set to `datetime.utcnow()` when missing).
+  - Add a unit test that imports tasks with/without `due_date` and asserts exported CSV/JSON do not raise and have ISO-formatted `created_at`.
+- Files: export.py (fix), add tests (e.g., `tests/test_import_export.py`).
+
+2) **Use a safer ID generation for imports**
+- Label: **Good First Issue**
+- Why: Import currently uses `str(task.title.__hash__() ^ task.description.__hash__())`, which can collide and produces unpredictable values.
+- Starter steps:
+  - Change to `uuid.uuid4()` or deterministic `hashlib.sha1` over title+description; document decisions.
+  - Add tests to check uniqueness and acceptable formats.
+- Files: export.py, tests.
+
+3) **Add basic unit tests and a `pytest` test runner**
+- Label: **Good First Issue**
+- Why: No tests exist. Adding small tests makes the project more contributor-friendly.
+- Starter steps:
+  - Add `tests/` folder with simple tests for API endpoints using `starlette.testclient.TestClient`.
+  - Tests: create/get/update/delete tasks, stats endpoint, csv/json export import happy paths.
+  - Add `pytest` dev dependency and a short `README` testing section.
+- Files: new `tests/`, update `requirements-dev.txt` or add to docs.
+
+4) **Add GitHub Actions workflow to run tests on PRs**
+- Label: **Good First Issue**
+- Why: Continuous integration helps contributors get quick feedback.
+- Starter steps:
+  - Add `.github/workflows/python-app.yml` to run tests on pushes and PRs on supported Python versions (3.10+).
+  - Keep workflow minimal (checkout, setup-python, pip install -r requirements, run pytest).
+- Files: new workflow file.
+
+5) **Add CONTRIBUTING.md and an ISSUE_TEMPLATE**
+- Label: **Good First Issue**
+- Why: Lowering the barrier for contributors — clearly documented steps to run and test the app, contribution expectations, and how to run tests.
+- Starter steps:
+  - Create `CONTRIBUTING.md` with local setup, branch/PR guidelines, and a short "How to run tests" section.
+  - Add `.github/ISSUE_TEMPLATE/` for bug / feature suggestions.
+- Files: `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/`.
+
+6) **Pin dependencies in requirements.txt**
+- Label: **Good First Issue**
+- Why: Current requirements.txt lacks exact versions. Pinning reduces CI flakiness and dependency surprises.
+- Starter steps:
+  - Add concrete versions (e.g., `fastapi==0.xx.x`, `uvicorn[standard]==0.xx.x`).
+  - Add a short note in README.md about recommended Python version.
+- Files: requirements.txt, README.md.
+
+7) **Make CORS origins configurable (not "*")**
+- Label: **Good First Issue**
+- Why: Current `allow_origins=["*"]` is convenient for development but not recommended for production. Make it configurable via env var.
+- Starter steps:
+  - Use `os.environ.get("CORS_ORIGINS", "http://localhost:3000")` (comma-separated parsing).
+  - Document in README and add a test ensuring middleware set properly.
+- Files: main.py, README.md, tests.
+
+8) **Make CSV export robust to missing / non-datetime created_at**
+- Label: **Good First Issue**
+- Why: If `created_at` isn't a datetime, `t.created_at.isoformat()` will crash.
+- Starter steps:
+  - In export.py, coerce/format `created_at` safely (e.g., check instance and fallback).
+  - Add tests for malformed tasks.
+- Files: export.py, tests.
+
+9) **Add a minimal Dockerfile for local dev**
+- Label: **Good First Issue**
+- Why: Helps contributors spin up the service quickly.
+- Starter steps:
+  - Add a simple `Dockerfile` using official Python image, install deps, and run `uvicorn app.main:app`.
+  - Document usage in README.md.
+- Files: `Dockerfile`, README.md.
+
+---
+
+## Help Wanted Issues 🟡
+
+1) **Add pagination and cursors to `GET /tasks`**
+- Label: **Help Wanted**
+- Why: Listing all tasks doesn't scale. Adding `limit/offset` or cursor-based pagination is cross-cutting (API, docs, tests).
+- Starter steps:
+  - Add `limit` and `offset` or cursor params and update `InMemoryTaskStore.list_tasks()` to accept paging.
+  - Update docs and tests.
+- Files: tasks.py, db.py, docs and tests.
+
+2) **Add a persistence backend (SQLite + migrations) with adapter pattern**
+- Label: **Help Wanted**
+- Why: Move beyond in-memory store to persist data across restarts. This is moderate complexity and requires design decisions, migration plan, and test coverage.
+- Starter steps:
+  - Define a storage adapter interface, implement a SQLite adapter (e.g., SQLModel/SQLAlchemy or tiny SQLite helper), and add migration scripts (alembic optional).
+  - Make the default dev mode use in-memory; add a config flag to switch store.
+- Files: new `app/storage_*`, db.py refactor, tests, docs.
+
+3) **Make `TaskModel` use Python Enum types and centralize domain validation**
+- Label: **Help Wanted**
+- Why: Replacing string literals for status/priority with Enums provides stronger type safety and simplifies validation/refactors.
+- Starter steps:
+  - Add Enums, update schemas.py and models.py, update endpoints and tests, and maintain backward-compatible serialization.
+- Files: models.py, schemas.py, endpoints & tests.
+
+4) **Improve concurrency safety of `InMemoryTaskStore`**
+- Label: **Help Wanted**
+- Why: The in-memory store is not thread-safe. To avoid race conditions when used with multi-thread servers, wrap updates with locks or use a concurrency-safe structure.
+- Starter steps:
+  - Add `threading.Lock()` usage or `asyncio`-compatible design; add tests simulating concurrent adds/updates.
+- Files: db.py, tests.
+
+5) **Add authentication & rate limiting middleware**
+- Label: **Help Wanted**
+- Why: For production readiness, APIs need auth and request rate limits — a cross-cutting improvement.
+- Starter steps:
+  - Add an optional API key or JWT auth layer and a pluggable rate limiter middleware; document how to enable.
+  - Add tests for auth enforcement and rate limiting behavior.
+- Files: new middleware modules, main.py, docs and tests.
+
+6) **Add integrated end-to-end tests (e.g., using TestClient, data fixtures)**
+- Label: **Help Wanted**
+- Why: Integration tests that cover import/export, stats, and pagination will catch regressions across modules.
+- Starter steps:
+  - Add fixtures, tests that run a sequence of endpoints; integrate into CI.
+- Files: `tests/` (integration tests), CI workflow update.
+
+---
+
+## Minor polish / docs & UX 💡
+- Add API examples to README.md and document request/response samples for each endpoint. (Good First Issue)
+- Add type hints and minor linting/formatting config (`pyproject.toml`, `ruff`/`black`) to make the codebase contributor-friendly. (Good First Issue)
+- Add endpoint-level OpenAPI descriptions / example values in schemas.py (Good First Issue)
+
+---
+
+## Notes on risk & prioritization 🔍
+- Bugfixes that cause runtime errors (import created_at, CSV export) are **high priority** and fit Good First Issue scope — small, testable, low risk.
+- Refactors touching domain types, storage, or concurrency are **higher risk** and should be labeled **Help Wanted** with clear design proposals and tests.
+
+---
+
+If you'd like, I can:
+- Draft one or more ready-to-submit issue markdowns (titles, body, labels, checklists) for the repository.
+- Implement a small Good First Issue (e.g., fix the import-created_at bug + tests + workflow entry).
+Which would you prefer next?
+
+User: create a detailed analysis document  called CONTRIBUTORS_ISSUES identifying Good First Issues and Help Wanted items.
+
+GitHub Copilot: Great! I'm creating a detailed CONTRIBUTORS_ISSUES document listing Good First Issues and Help Wanted tasks with rationale, starter steps, and example issue templates.
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-prime-new/v-ShuLiu_26_01_06_case2/CONTRIBUTORS_ISSUES.md)
+
+Perfect! The CONTRIBUTORS_ISSUES document is created and includes labeled Good First Issues and Help Wanted items plus templates and starter steps. My next step is to draft issue markdowns or implement a chosen Good First Issue—which would you like me to do?
+
+Made changes.
