@@ -1,0 +1,179 @@
+User: Prompt
+You are reviewing an existing backend Task Management API codebase (Python + FastAPI) as a project maintainer who wants to make the repository more welcoming to contributors.
+
+Please review the codebase and identify improvement opportunities that should be labeled as either Good First Issue or Help Wanted.
+
+Title
+Backend Task Management API – Good First Issue & Help Wanted Identification
+
+Description
+This task evaluates the model’s ability to correctly distinguish and classify contributor-facing tasks in a backend codebase into:
+
+Good First Issue:
+Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context (e.g., simple endpoint adjustments, validation tweaks, minor refactors, or documentation updates).
+
+Help Wanted:
+Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help, even if the task requires more architectural context, API design understanding, or coordination across modules.
+
+The model should demonstrate maintainer-level judgment by selecting tasks with appropriate scope, risk, and clarity for this Python/FastAPI backend, and by avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
+
+
+GitHub Copilot: Proceeding to scan the repository files (routes, models, schemas, README) to find well-scoped and cross-cutting contributor tasks.
+
+Searched for files matching `**/*.py`, 9 matches
+
+Great! I'll open the main files to inspect endpoints, models, and docs to identify tasks for Good First Issue vs Help Wanted.
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/schemas.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/routes/tasks.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/routes/stats.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/routes/export.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/app/main.py)
+
+Perfect! I found a likely bug where importing tasks can create non-datetime `created_at` values (which can break CSV export and responses), plus several smaller clarity, docs, and testing opportunities. My next step is to list candidate issues with labels, reproduction steps, and suggested PR guidance.## Summary ✅
+
+I reviewed the repository and found a mix of small, beginner-friendly fixes and higher-value, cross-cutting tasks suitable for contributors. The most important finding is a potential bug in the import/export flow that can create non-datetime `created_at` values (which can break CSV export and responses) — this should be fixed before adding more features.
+
+---
+
+## Good First Issue (easy, low-risk) 🟢
+
+1. **Fix: Normalize `created_at` on `InMemoryTaskStore.add`**
+   - Why: `import_json` can create a TaskModel with a non-datetime `created_at`. `export_csv` calls `created_at.isoformat()` and will raise if `created_at` is not a `datetime`.
+   - Suggested change:
+     - In `app/db.py::InMemoryTaskStore.add`, ensure `task.created_at` is a `datetime` (if not, set to `datetime.utcnow()` or convert numeric timestamps).
+   - How to validate:
+     - Add unit test: import a task where `created_at` would be non-datetime, export CSV -> no exception and CSV has valid ISO datetimes.
+   - Difficulty: Easy — **Good First Issue** ✅
+
+2. **Replace ad-hoc ID generation in `import_json` with `uuid4`**
+   - Why: current ID uses XOR of Python hashes (collisions and instability).
+   - Suggested change:
+     - Use `str(uuid.uuid4())` for IDs in `app/routes/export.py::import_json`.
+   - How to validate:
+     - Add test asserting imported task IDs are valid UUID format and unique.
+   - Difficulty: Easy — **Good First Issue** ✅
+
+3. **Fix type mismatch for `status`/`priority` query defaults**
+   - Why: Query defaults use `"all"` even though `StatusLiteral`/`PriorityLiteral` do not include `"all"`. This produces type mismatches and explains `# type: ignore` usage.
+   - Suggested change:
+     - Change types to `Union[Literal["all"], StatusLiteral]` (or explicitly allow `"all"` in the query param typing), update docstring.
+   - How to validate:
+     - Remove `# type: ignore` and run static checks.
+   - Difficulty: Easy — **Good First Issue** ✅
+
+4. **Add or improve README quickstart & CONTRIBUTING.md**
+   - Why: onboarding docs are minimal (no contribution/PR instructions, test instructions).
+   - Suggested change:
+     - Add `CONTRIBUTING.md` with setup, tests, coding style, and PR template examples, plus a small Windows-specific activation note already in README but expand examples.
+   - Difficulty: Very easy — **Good First Issue** ✅
+
+5. **Add simple tests for CRUD endpoints**
+   - Why: No tests present; adding basic tests helps contributors get confidence.
+   - Suggested change:
+     - Add `pytest` based tests using `fastapi.testclient` for create, read, update, delete, and import/export happy paths.
+   - Difficulty: Easy — **Good First Issue** ✅
+
+6. **Make `in-progress` stats field consistent**
+   - Why: `TaskStats` uses alias `"in-progress"` while local var `in_progress` exists. Small clarity improvement.
+   - Suggested change:
+     - Rename to `in_progress` and use `alias="in-progress"` consistently or document the alias choice.
+   - Difficulty: Very easy — **Good First Issue** ✅
+
+---
+
+## Help Wanted (moderate/cross-cutting) 🟡
+
+1. **Add CI (GitHub Actions) + tests + linting**
+   - Why: Project lacks automated test/lint runs; onboarding contributors benefits from CI.
+   - Suggested change:
+     - Add a workflow that runs tests, ruff/flake8/mypy, and optionally runs API schema checks on PRs.
+   - Difficulty: Medium — **Help Wanted** ⚠️
+
+2. **Add comprehensive tests and increase coverage**
+   - Why: Only basic unit tests suggested above; full coverage across edge cases (import malformed payloads, CSV export with edge data, concurrency) is larger.
+   - Suggested change:
+     - Add test fixtures, parametrized tests for validation errors, and coverage reporting + badge in README.
+   - Difficulty: Medium — **Help Wanted** ⚠️
+
+3. **Add pagination for `GET /tasks`**
+   - Why: Listing may grow; currently returns all tasks. Implementing cursor/offset pagination impacts API and docs.
+   - Suggested change:
+     - Add `limit`, `offset` or cursor-based params, document in OpenAPI.
+   - Difficulty: Medium — **Help Wanted** ⚠️
+
+4. **Improve import validation & idempotency**
+   - Why: `import_json` accepts tasks without dedup strategy and uses hashes for IDs; better validation and dedup/merge strategy could be needed.
+   - Suggested change:
+     - Add stricter input validation, optional de-duplication rules, and documented behavior for repeated imports.
+   - Difficulty: Medium — **Help Wanted** ⚠️
+
+5. **Switch to a persistent backend (optional roadmap)**
+   - Why: In-memory store is fine for demo; enabling an optional SQLite backend or ORM integration would better support real-world testing and concurrency.
+   - Suggested change:
+     - Introduce an abstract storage interface and an SQLite implementation (or SQLModel / SQLAlchemy example).
+   - Difficulty: Larger, cross-cutting — **Help Wanted** ⚠️
+
+---
+
+## Repro & Suggested Tests (short) 🔬
+
+- Repro for created_at bug:
+  1. POST /export/import with a task payload (no created_at) -> server imports.
+  2. GET /export/csv — observe server raises when trying to call `.isoformat()` on a non-datetime created_at (or when test asserts CSV contains ISO datetimes).
+- Add unit tests:
+  - Import -> CSV export works
+  - Import produces UUID IDs
+  - `GET /tasks?status=all` is allowed and type-safe once typing is fixed
+  - Stats response contains `in-progress` alias as per OpenAPI
+
+---
+
+## Suggested first PR checklist for contributors ✔️
+- Add or update a small unit test that reproduces the bug
+- Implement the normalization / fix and add a test for corrected behavior
+- Run tests and linters locally; update README or CONTRIBUTING.md with run steps
+- Keep the change minimal and focused (one fix per PR)
+
+---
+
+If you'd like, I can:
+- Open PR-ready diffs for one or two of the Good First Issues (e.g., normalize `created_at` and switch import ID to UUID), or
+- Create issues in standard GitHub issue format with suggested labels and reproduction steps.
+
+Which would you prefer me to do next?
+
+User: create a detailed analysis document  called CONTRIBUTORS_ISSUES identifying Good First Issues and Help Wanted items.
+
+GitHub Copilot: Proceeding to create a structured plan: I'll write the draft content for `CONTRIBUTORS_ISSUES`, add the file, and include issue templates and PR guidance. My next step is to record the plan and start drafting the document.
+
+Created 5 todos
+
+Proceeding to create the `CONTRIBUTORS_ISSUES.md` file and populate it with the identified Good First Issues and Help Wanted items.
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-secondary/v-ShuLiu_26_01_06_case2/CONTRIBUTORS_ISSUES.md)
+
+Nice! The CONTRIBUTORS_ISSUES.md is created — I'll mark the work items completed and wait for next steps (tests or PR diffs on your choice).
+
+Completed: *Draft CONTRIBUTORS_ISSUES content* (1/5)
+
+Wrap up — Perfect! The CONTRIBUTORS_ISSUES.md file is added to the repo and includes categorized Good First Issues and Help Wanted items, reproduction steps, suggested tests, labels, and PR guidance. 
+
+Next steps I can take (pick one):
+- Open PR-ready diffs for a Good First Issue (recommend: normalize `created_at` or switch import IDs to UUIDs) ✅
+- Add example unit tests for one of the Good First Issues ✅
+- Open GitHub-style issues from the document (one per item) ✅
+
+Which would you like me to do next?
+
+Made changes.
