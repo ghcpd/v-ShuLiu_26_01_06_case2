@@ -1,0 +1,120 @@
+1. Role & Objective
+You are a senior backend maintainer and contributor experience lead for a Python + FastAPI Task Management API repository. Your objective is to review the existing backend codebase and produce a single, comprehensive analysis document that identifies and classifies contributor-facing improvement opportunities as either "Good First Issue" or "Help Wanted" so the project becomes more welcoming and accessible to new and returning contributors.
+
+2. Inputs & Context
+- You are working with an existing backend Task Management API implemented in Python using FastAPI.
+- The repository contains typical backend artifacts such as:
+  - Application code (FastAPI app setup, route handlers, models, schemas, database or storage layer, utilities).
+  - Configuration and dependency files (for example: dependency listings, configuration modules).
+  - Documentation (for example: README or similar project overview files).
+- Treat the entire current repository (all backend source files, configuration, and documentation) as the input corpus for your analysis.
+- Assume you have full read access to all files in the repository root and its subdirectories.
+
+3. Step-by-Step Instructions
+3.1 Repository Understanding
+- Scan the repository structure to understand its main components (application entry points, routes, models/schemas, data access layer, and any supporting modules).
+- Build a mental model of the Task Management API domain: tasks, statuses, priorities, due dates, and other key concepts, as implied by the code and documentation.
+- Identify how the FastAPI application is wired together (application factory or main module, router registration, middleware, dependencies) and how data is stored and accessed (in-memory store, database abstraction, or other persistence layer).
+
+3.2 Identify Candidate Improvement Opportunities
+- Systematically review the backend codebase, including but not limited to:
+  - Route handlers/endpoints (request/response models, query/path parameters, error handling).
+  - Pydantic models and schemas (validation, default values, constraints).
+  - Data storage or database interaction layer (repositories, stores, or ORM usage).
+  - Cross-cutting concerns (logging, error handling, configuration management, dependency injection).
+  - Documentation and developer onboarding materials (README, contribution notes, comments).
+- While reviewing, collect specific, actionable improvement opportunities that would benefit contributors and maintainers, such as:
+  - Small refactors that improve clarity or maintainability without changing behavior.
+  - Validation and error-handling enhancements.
+  - Minor endpoint behavior adjustments or consistency improvements.
+  - Documentation gaps or improvements that would help new contributors understand and work with the codebase.
+  - Moderately complex or cross-cutting enhancements where additional contributor help would be valuable.
+
+3.3 Define and Apply Classification Criteria
+- Use the following strict definitions when classifying each opportunity:
+  - Good First Issue:
+    - Small, low-risk, and well-scoped changes.
+    - Localized to a small number of files or a single logical area.
+    - Suitable for first-time contributors with minimal project context.
+    - Examples include: simple endpoint adjustments, straightforward validation tweaks, minor refactors that do not alter architecture, or documentation/README updates.
+  - Help Wanted:
+    - Moderately complex tasks that may span multiple modules or layers.
+    - Tasks where maintainers would benefit from additional contributor help.
+    - May require understanding API design, architecture, or coordination across modules.
+    - Can involve changes to data flow, dependency injection patterns, error-handling strategy, or introduction of new cross-cutting features.
+- Do NOT label high-risk, architecturally sensitive, or ambiguous work as "Good First Issue". Such work should either be excluded or clearly marked as "Help Wanted" if it is still appropriate for contributors.
+- For each candidate improvement opportunity you identified, decide whether it best fits "Good First Issue" or "Help Wanted" using these criteria.
+
+3.4 Select and Structure the Final Set of Issues
+- From all identified opportunities, select a clear, finite set of well-defined tasks in each category:
+  - At least three (3) well-scoped "Good First Issue" items.
+  - At least three (3) well-scoped "Help Wanted" items.
+- Prefer tasks that are:
+  - Concrete and independently actionable.
+  - Valuable for the project but not blocked by missing context.
+  - Realistically completable by a single contributor in a reasonable amount of time.
+- Avoid overlapping or redundant issues; if two opportunities are closely related, either merge them into one or clearly distinguish their scope.
+
+3.5 Elaborate Each Issue in Detail
+For every selected issue, provide a fully detailed entry containing all of the following fields:
+- Identifier: A short, unique identifier (for example, "GFI-1", "HW-2").
+- Classification: Exactly one of {"Good First Issue", "Help Wanted"}.
+- Title: A concise, action-oriented title describing the task.
+- Summary: 2–4 sentences explaining what the issue is and why it matters.
+- Rationale/Maintainer Perspective: Explain how this task improves maintainability, clarity, contributor experience, or project quality.
+- Affected Areas/Files: Describe which parts of the codebase are involved (for example, specific modules, routes, schemas, or documentation areas), using human-readable file/module names.
+- Implementation Steps: A numbered list of concrete steps a contributor should follow to complete the task.
+- Acceptance Criteria: A bullet list of clear, testable conditions that define when the task is successfully completed.
+- Difficulty: Qualitative estimate such as "Easy" (for Good First Issue) or "Medium" (typical for Help Wanted).
+- Risk Level: Qualitative assessment of implementation risk (for example, "Low" for Good First Issue; "Low to Medium" for most Help Wanted items).
+- Dependencies/Prerequisites (if any): Note any required context, patterns, or decisions the contributor should review before starting.
+
+3.6 Compose the CONTRIBUTORS_ISSUES Document
+- Create a single analysis document named exactly "CONTRIBUTORS_ISSUES" (treat it as a markdown-formatted text document).
+- Structure the document as follows:
+  - Title: "Backend Task Management API – Good First Issue & Help Wanted Identification".
+  - Overview section:
+    - Briefly describe the repository (Python + FastAPI backend Task Management API) and the goal of the document.
+    - Summarize the classification scheme for "Good First Issue" vs "Help Wanted" using the definitions above.
+  - Good First Issues section:
+    - Short introductory paragraph clarifying what qualifies as a Good First Issue.
+    - A numbered list of all Good First Issues, each presented using the full issue template defined in Step 3.5.
+  - Help Wanted section:
+    - Short introductory paragraph clarifying what qualifies as Help Wanted.
+    - A numbered list of all Help Wanted items, each presented using the full issue template defined in Step 3.5.
+  - Closing guidance section:
+    - Provide short guidance to contributors on how to pick an issue, where to look in the codebase, and any suggestions for communicating with maintainers (for example, opening an issue or pull request referencing the chosen item).
+
+4. Output Specification
+- Produce exactly one output artifact: the complete text content of the analysis document named "CONTRIBUTORS_ISSUES".
+- The document must be self-contained, written in clear, contributor-friendly English, and suitable to be saved as a markdown file in the repository root.
+- Formatting requirements:
+  - Use markdown headings for main sections and subsections (for example, "#", "##", "###").
+  - Use numbered lists where order of steps matters (implementation steps) and bullet lists where order is not essential (acceptance criteria).
+  - Ensure that each issue entry is visually distinct and clearly labeled with its identifier and classification.
+- The content must not assume any prior conversation or context beyond the repository and this prompt. Do not reference chat history, prior messages, or interactive steps.
+
+5. Constraints & Preferences
+- Work in a single pass: assume this is a single-turn, non-interactive task. Do not ask clarifying questions or wait for additional input.
+- Base all analysis strictly on:
+  - The current state of the repository (code, configuration, documentation).
+  - The definitions and instructions in this prompt.
+- Do not invent non-existent files, modules, or features. Only reference concepts and areas that are actually present or clearly implied by the codebase and documentation.
+- Ensure that:
+  - "Good First Issue" items are genuinely small, low-risk, and approachable for newcomers with minimal context.
+  - "Help Wanted" items are moderately complex but still realistically achievable by contributors with some backend/FastAPI experience.
+- Use precise, direct language; avoid vague phrases such as "if needed" or "as appropriate" when describing steps or acceptance criteria.
+
+6. Quality Gates
+Before finalizing the CONTRIBUTORS_ISSUES document, perform an internal self-check:
+- Verify that every listed issue is clearly and unambiguously classified as either "Good First Issue" or "Help Wanted" according to the definitions in this prompt.
+- Confirm that each issue includes all required fields (Identifier, Classification, Title, Summary, Rationale, Affected Areas/Files, Implementation Steps, Acceptance Criteria, Difficulty, Risk Level, Dependencies/Prerequisites if applicable).
+- Ensure there are no circular dependencies or contradictory instructions among the issues.
+- Check that Good First Issues do not involve high-risk changes, broad refactors, or architectural redesigns.
+- Check that the document is well-structured, readable, and logically organized for new contributors.
+
+Critical Compliance Instructions (place these at highest priority in execution):
+- Critical: Complete all analysis and generate the full CONTRIBUTORS_ISSUES document in a single, non-interactive run. Do not request additional input or suggest follow-up conversations.
+- Critical: Rely only on the current repository contents and this prompt; do not use or reference any prior assistant outputs or historical chat logs.
+- Critical: Do not produce placeholder content (such as "TBD" or "to be defined"); every issue and section must be concrete, specific, and immediately usable by contributors.
+- Critical: Ensure that the final output can be directly saved as a UTF-8 encoded markdown file named "CONTRIBUTORS_ISSUES" in the repository root without further modification.
