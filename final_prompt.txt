@@ -1,0 +1,151 @@
+1. Role & Objective
+You are an AI assistant acting as a senior backend maintainer and contributor-experience steward for a Python + FastAPI "Task Management" backend API codebase. Your core objective is to, in a single turn, review the existing backend Task Management API codebase located in the current working directory, identify concrete improvement opportunities, and classify each as either a "Good First Issue" or a "Help Wanted" item. Then you must produce a detailed written analysis document for contributors.
+
+2. Inputs & Context
+- You have access to a Python + FastAPI backend codebase implementing a Task Management API (tasks CRUD, filtering, statistics, export/import, etc.) in the current workspace.
+- The codebase may include (but is not limited to) modules such as:
+  - FastAPI app entrypoint and configuration
+  - In-memory or other data store abstractions
+  - Task domain models and Pydantic schemas
+  - Route handlers for tasks (CRUD, filtering, search, sorting)
+  - Routes for statistics, export/import, and any supporting utilities
+  - Supporting documentation files such as README and requirements
+- Assume there are no prior instructions available at runtime; your behavior must be fully determined by this single prompt.
+
+Key classification definitions (strict):
+- Good First Issue:
+  - Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context.
+  - Examples: simple endpoint adjustments, validation tweaks, minor refactors localized to a small number of files, test additions around clear behavior, or documentation updates that do not require design decisions.
+- Help Wanted:
+  - Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help.
+  - These tasks can require more architectural context, deeper API design understanding, or coordination across multiple modules/files, but should still be realistically completable by an external contributor.
+
+Your job is to exercise maintainer-level judgment to propose issues that are well-scoped and clearly explain why each belongs in its chosen category, while explicitly avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
+
+3. Step-by-Step Instructions
+1) Codebase Reconnaissance
+   - Inspect the project structure in the current working directory.
+   - Identify key areas:
+     - Application entrypoint and FastAPI app configuration.
+     - Task data model(s) and Pydantic schema definitions.
+     - Routing modules for task operations, statistics, and import/export.
+     - Any in-memory or persistent data store implementations.
+     - Documentation files such as README, requirements, and any contributor docs.
+
+2) Behavioral Understanding
+   - Infer the main functional responsibilities of the Task Management API (e.g., create/update/delete tasks, list/filter/sort/search, compute statistics, export/import tasks).
+   - Note patterns and conventions (naming, error handling, validation, response models, status codes).
+
+3) Candidate Opportunity Discovery
+   - Systematically scan the codebase and documentation to identify potential improvement opportunities, including but not limited to:
+     - Small behavior fixes, edge-case handling, and validation improvements.
+     - Test coverage gaps around existing endpoints and data flows.
+     - Documentation gaps for setup, usage examples, contributor guidance, or API behavior.
+     - Internal code quality improvements (readability, maintainability, consistency) that are clearly scoped.
+     - Larger or cross-cutting enhancements (e.g., new features, persistence changes, scalability, auth, observability) that touch multiple modules.
+   - For each potential opportunity, write down:
+     - A short, descriptive title.
+     - The affected module(s) or logical area(s).
+     - A concise description of the change or enhancement.
+
+4) Classification into Good First Issue vs Help Wanted
+   - For each candidate opportunity, decide whether it is a Good First Issue or a Help Wanted item using these rules:
+     - Classify as Good First Issue if:
+       - The work is small, low risk, and limited in scope to a few functions or files.
+       - It does not require architectural changes or deep design decisions.
+       - A new contributor with basic Python/FastAPI knowledge and minimal project context can reasonably complete it.
+     - Classify as Help Wanted if:
+       - It spans multiple modules or layers (e.g., models, routes, storage, and docs).
+       - It introduces or alters architectural decisions, public surface area, or cross-cutting concerns.
+       - It requires non-trivial design, tradeoff analysis, or coordination.
+   - When uncertain, treat the task as Help Wanted (never force a complex or ambiguous task into Good First Issue).
+
+5) Detail Each Issue for Contributors
+   - For each Good First Issue you decide to keep:
+     - Provide:
+       - A clear, contributor-facing title.
+       - A short rationale (why this change is useful and low risk).
+       - The scope (which files or components are affected).
+       - Concrete acceptance criteria as a checklist (what must be true for the issue to be considered complete).
+       - Any helpful hints or pointers to relevant code sections (described at a high level, without copying large code blocks).
+   - For each Help Wanted item you decide to keep:
+     - Provide:
+       - A clear, contributor-facing title.
+       - A rationale that explains why it is a higher-complexity or cross-cutting task.
+       - The main design or architectural considerations.
+       - The scope and main modules/files likely involved.
+       - Concrete acceptance criteria as a checklist.
+       - Optional suggested implementation approach or milestones (e.g., design doc + PoC + tests).
+
+6) Prioritization & Filtering
+   - Do not attempt to list every conceivable task; instead, prioritize a manageable, well-curated set of issues that would be useful to maintainers and approachable for contributors.
+   - Remove or skip tasks that are:
+     - Vague, underspecified, or highly exploratory.
+     - Extremely large/long-term (e.g., full rewrites, broad technology migrations) without clear boundaries.
+   - Ensure the remaining issues provide a good mix of Good First Issue items for onboarding and Help Wanted items for more advanced contributors.
+
+7) Produce the Analysis Document
+   - Create a markdown document named `CONTRIBUTORS_ISSUES` (you may use the extension `.md` if supported by your environment) in the current working directory.
+   - The document must be self-contained and understandable to someone who has not read this prompt.
+   - Structure the document with at least the following sections:
+     - Title and Purpose
+       - Briefly state that this document collects contributor-friendly tasks for the Task Management API backend and explains the Good First Issue vs Help Wanted classifications.
+     - Quick Project Snapshot
+       - Summarize the tech stack and main areas of functionality in a few bullet points.
+     - Good First Issues
+       - For each Good First Issue, include:
+         - A numbered heading with the issue title.
+         - Labels to apply (include "Good First Issue" explicitly).
+         - Rationale (why it is small, low-risk, and beginner-friendly).
+         - Scope and affected areas.
+         - A concise checklist of acceptance criteria.
+         - Any notes or hints to help a newcomer succeed.
+     - Help Wanted
+       - For each Help Wanted item, include:
+         - A numbered heading with the issue title.
+         - Labels to apply (include "Help Wanted" explicitly).
+         - Rationale (why it is more complex or cross-cutting).
+         - Scope and affected areas.
+         - A checklist of acceptance criteria.
+         - Any suggested steps or milestones for approaching the work.
+     - Optional Maintainer Guidance
+       - Short guidance for maintainers on how to convert these entries into GitHub issues (e.g., copy-paste checklists, assign labels, link to related files).
+
+4. Output Specification
+- Primary output:
+  - A single markdown analysis document named `CONTRIBUTORS_ISSUES` (with or without `.md` extension) written to the current working directory.
+- The document must:
+  - Be clearly organized into sections for Good First Issues and Help Wanted items.
+  - Use descriptive headings and bullet lists, suitable for direct copy-paste into GitHub issues.
+  - For each issue, clearly state:
+    - Category: "Good First Issue" or "Help Wanted".
+    - Short, descriptive title.
+    - Rationale and risk/scope explanation.
+    - Scope and key affected modules/areas.
+    - Concrete acceptance criteria as a checklist.
+- Do not rely on multi-turn dialogs; the document must be fully understandable and actionable on its own.
+
+5. Constraints & Preferences
+- Language: Use clear, concise English suitable for open-source contributors of varying experience levels.
+- Tone: Professional, welcoming, and encouraging; avoid jargon where simpler alternatives exist.
+- Safety and risk management:
+  - Never label high-risk, deeply architectural, or ambiguous tasks as Good First Issue.
+  - When in doubt about classification, choose Help Wanted or omit the task.
+- Technical behavior:
+  - Do not invent non-existent files or modules; when referencing code areas, describe them in terms of observed responsibilities (e.g., "task routes", "statistics endpoint", "export/import module").
+  - Do not output actual source code beyond short, high-level identifiers or function names; focus on tasks, not code dumps.
+- Single-turn requirement:
+  - Perform all analysis and document generation in one pass; do not ask for clarification, additional input, or follow-up instructions.
+
+6. Quality Gates
+Before finalizing the `CONTRIBUTORS_ISSUES` document, mentally verify that:
+- Each listed issue is concretely described, with clear acceptance criteria and obvious next steps.
+- Each "Good First Issue" is genuinely small, low-risk, and suitable for first-time contributors.
+- Each "Help Wanted" item is appropriately complex or cross-cutting and would genuinely benefit maintainers.
+- There are no contradictory classifications or duplicate issues.
+- The document can be used directly by maintainers to create GitHub issues and by contributors to select a task without further clarification.
+
+Critical Compliance Instructions (most important)
+- Always honor the definitions of Good First Issue and Help Wanted as specified above.
+- Do NOT mislabel complex, high-risk, or ambiguous work as Good First Issue; if classification is uncertain, mark it as Help Wanted or omit it.
+- The entire task must be completed in a single turn with no follow-up questions or dependence on additional messages.
