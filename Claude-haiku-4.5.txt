@@ -1,0 +1,69 @@
+User: Prompt
+You are reviewing an existing backend Task Management API codebase (Python + FastAPI) as a project maintainer who wants to make the repository more welcoming to contributors.
+
+Please review the codebase and identify improvement opportunities that should be labeled as either Good First Issue or Help Wanted.
+
+Title
+Backend Task Management API – Good First Issue & Help Wanted Identification
+
+Description
+This task evaluates the model’s ability to correctly distinguish and classify contributor-facing tasks in a backend codebase into:
+
+Good First Issue:
+Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context (e.g., simple endpoint adjustments, validation tweaks, minor refactors, or documentation updates).
+
+Help Wanted:
+Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help, even if the task requires more architectural context, API design understanding, or coordination across modules.
+
+The model should demonstrate maintainer-level judgment by selecting tasks with appropriate scope, risk, and clarity for this Python/FastAPI backend, and by avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/schemas.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/routes/tasks.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/routes/stats.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/app/routes/export.py)
+
+Now I have a comprehensive understanding of the codebase. Let me create a detailed analysis document identifying Good First Issues and Help Wanted items. 
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-2/Claude-haiku-4.5/v-ShuLiu_26_01_06_case2/CONTRIBUTOR_ISSUES.md)
+
+I've completed a comprehensive analysis of the Task Management API codebase and identified 14 improvement opportunities classified as either **Good First Issue** or **Help Wanted**.
+
+## Key Findings:
+
+### 🟢 6 Good First Issues (beginner-friendly):
+1. **Add input validation for empty search** – Single method, isolated change
+2. **Add status code documentation** – Pure documentation improvement
+3. **Improve task ID generation** – Replace timestamp with UUID
+4. **Add constants file** – Centralize magic strings
+5. **Fix CSV export consistency** – Verify null handling
+6. **Add import validation** – Error handling for malformed payloads
+
+### 🟡 8 Help Wanted (intermediate-advanced):
+1. **Refactor TaskRead conversion** – DRY principle violation across 6+ locations
+2. **Fix type handling in import** – Critical bug with created_at data type
+3. **Add pagination** – Requires API design decisions
+4. **Add validation layer** – Business rule enforcement
+5. **Standardize error responses** – API-wide improvement
+6. **Implement async/await** – Advanced Python patterns
+7. **Add comprehensive logging** – Observability enhancement
+8. **Refactor sort logic** – Code organization improvement
+
+The analysis distinguishes issues based on **scope, risk, architectural impact, and required context**, ensuring first-time contributors get truly beginner-friendly tasks while Help Wanted issues benefit from contributors with deeper project understanding.
+
+The detailed document is saved as CONTRIBUTOR_ISSUES.md with descriptions, current code examples, tasks, and reasoning for each classification.
+
+Made changes.
