@@ -1,0 +1,128 @@
+User: Prompt
+You are reviewing an existing backend Task Management API codebase (Python + FastAPI) as a project maintainer who wants to make the repository more welcoming to contributors.
+
+Please review the codebase and identify improvement opportunities that should be labeled as either Good First Issue or Help Wanted.
+
+Title
+Backend Task Management API – Good First Issue & Help Wanted Identification
+
+Description
+This task evaluates the model’s ability to correctly distinguish and classify contributor-facing tasks in a backend codebase into:
+
+Good First Issue:
+Small, low-risk, well-scoped improvements suitable for first-time contributors with minimal project context (e.g., simple endpoint adjustments, validation tweaks, minor refactors, or documentation updates).
+
+Help Wanted:
+Moderately complex or cross-cutting backend tasks where maintainers would benefit from additional contributor help, even if the task requires more architectural context, API design understanding, or coordination across modules.
+
+The model should demonstrate maintainer-level judgment by selecting tasks with appropriate scope, risk, and clarity for this Python/FastAPI backend, and by avoiding mislabeling complex, high-risk, or ambiguous work as beginner-friendly.
+
+
+GitHub Copilot: Searched for files matching `**/*`, 12 matches
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/README.md)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/requirements.txt)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/main.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/models.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/schemas.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/db.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/routes/tasks.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/routes/stats.py)
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/app/routes/export.py)
+
+Thanks — I reviewed the project and picked a set of contributor-friendly tasks. Each item has a short rationale, suggested first steps, and files to check. I split them into Good First Issue (small, low-risk) and Help Wanted (broader / cross-cutting).
+
+Good First Issue
+1) Add tests for the HTTP routes
+- Why: There are no tests; a small test suite makes the project much more welcoming.
+- What to do: Add pytest + FastAPI TestClient tests for create/list/get/patch/delete and CSV/JSON export.
+- Files to inspect: tasks.py, export.py, add `tests/test_tasks.py`.
+- Difficulty: Good First Issue — straightforward, self-contained.
+
+2) Add CONTRIBUTING.md and a short CODE_OF_CONDUCT
+- Why: Helps first-time contributors know how to run, test, and submit PRs.
+- What to do: Document how to create venv, run server, run tests, branch/PR etiquette, and add a short code of conduct.
+- Files to add: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+- Difficulty: Good First Issue — documentation only.
+
+3) Add .gitignore
+- Why: Repo currently lacks one; exclude `.venv`, `__pycache__`, `.pytest_cache`, etc.
+- What to do: Add a minimal Python `.gitignore`.
+- Files to add: `.gitignore`.
+- Difficulty: Good First Issue — tiny.
+
+4) Fix imported tasks' id generation (avoid hash collisions)
+- Why: `import_json` uses title/description hashes to create IDs — collisions are likely and the approach is non-robust.
+- What to do: Use `uuid.uuid4()` for IDs when importing.
+- Files to edit: export.py (inside `import_json`).
+- Difficulty: Good First Issue — small code change with unit-test addition.
+
+5) Normalize created_at when importing (bugfix)
+- Why: `import_json` sets `created_at` to `task.due_date.toordinal()` (an int) or None; this is surprising and semantically wrong.
+- What to do: Set `created_at` to `datetime.utcnow()` (or add a `created_at` field to the import schema) and add tests.
+- Files to edit: export.py, schemas.py (if adding a new import field).
+- Difficulty: Good First Issue — low risk.
+
+6) Fix query-parameter typing for "all" filters
+- Why: Query defaults for `status` and `priority` are `"all"`, but `StatusLiteral`/`PriorityLiteral` don't include `"all"`. That creates a schema/type mismatch in docs and could confuse validation.
+- What to do: Add `"all"` to allowed literals (e.g., change Literals to include "all") or change the route parameter typing to `str` + manual validation; update OpenAPI docs.
+- Files to edit: schemas.py, tasks.py.
+- Difficulty: Good First Issue — small, requires understanding of FastAPI/Pydantic types.
+
+Help Wanted
+1) Add a persistent storage backend and storage abstraction
+- Why: The in-memory store is fine for demos but contributors may want to add a SQLite/Postgres backend; this requires a small storage interface and a migration path.
+- What to do: Introduce a storage abstraction (interface), implement a SQLite backend (SQLAlchemy or SQLModel), wire it into the app, add optional config/env var to choose backend, and add tests/migrations.
+- Files to touch: db.py (refactor), new `app/db_sqlite.py` or similar, update main.py.
+- Difficulty: Help Wanted — cross-cutting, needs design and tests.
+
+2) Add CI (GitHub Actions) to run tests and lint
+- Why: Automated tests + linting makes contribution friction much lower.
+- What to do: Add a workflow to run Python tests and optionally flake8/ruff/black on pushes/PRs.
+- Files to add: `.github/workflows/ci.yml`, update `requirements-dev.txt`.
+- Difficulty: Help Wanted — configuration + deciding tooling.
+
+3) Implement pagination + stable sorting for `GET /tasks`
+- Why: Listing scales poorly as data grows; add `limit`/`offset` or cursor pagination and include total count in responses.
+- What to do: Add query params, update route response shape (or use headers), add tests; ensure sorting and filters still work.
+- Files to edit: tasks.py, potentially schemas.py.
+- Difficulty: Help Wanted — API design and tests.
+
+4) Make CORS and other settings configurable (env-based)
+- Why: `allow_origins=["*"]` is OK for demos but risky for production; make settings configurable via environment variables.
+- What to do: Add simple config (e.g., read env vars), document recommended defaults, and wire into `app.main`.
+- Files to edit: main.py, add `app/config.py`.
+- Difficulty: Help Wanted — small but cross-cutting (ops/security).
+
+5) Improve OpenAPI docs / examples and add request/response examples
+- Why: Better examples and more precise schemas (e.g., show example payloads, response examples, and parameter descriptions) make it easier for newcomers to test the API.
+- What to do: Add Pydantic examples and `response_model_exclude_none` where appropriate; update README with example curl commands.
+- Files to edit: schemas.py, `app/routes/*`, README.md.
+- Difficulty: Help Wanted — moderate (documentation + schema updates).
+
+Small notes / maintainers' suggestions
+- Add a basic `requirements-dev.txt` with pytest and httpx.
+- Remove `# type: ignore[...]` comments by fixing typing (small cleanup task).
+- Consider adding simple request/response logging and structured logs.
+
+If you want I can:
+- Open PR(s) implementing one or more Good First Issues (I can add tests + fixes for import/id + .gitignore + CONTRIBUTING).
+- Create a checklist and GitHub issue templates for the Help Wanted items.
+
+Which of the above would you like me to implement first?
+
+User: create a detailed analysis document  called CONTRIBUTORS_ISSUES identifying Good First Issues and Help Wanted items.
+
+GitHub Copilot: Created [](file:///c%3A/Users/v-shuliu1/test/0106-2/oswe-mini-m23a3s430/v-ShuLiu_26_01_06_case2/CONTRIBUTORS_ISSUES.md)
+
+I created CONTRIBUTORS_ISSUES.md with detailed Good First Issue and Help Wanted items. Would you like me to open PRs for any of the Good First Issues (tests, .gitignore, CONTRIBUTING, import fixes)?
+
+Made changes.
